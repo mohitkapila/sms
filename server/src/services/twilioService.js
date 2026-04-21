@@ -1,18 +1,20 @@
 import twilio from 'twilio';
+import { env } from '../config/env.js';
 
-const client = twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
+let client = null;
 
-export const sendViaTwilio = async ({ to, body }) => {
-  const message = await client.messages.create({
+function getClient() {
+  if (!client) {
+    client = twilio(env.TWILIO_ACCOUNT_SID, env.TWILIO_AUTH_TOKEN);
+  }
+  return client;
+}
+
+export async function sendSms({ to, body }) {
+  return getClient().messages.create({
     body,
-    from: process.env.TWILIO_PHONE_NUMBER,
+    from: env.TWILIO_PHONE_NUMBER,
     to,
-    statusCallback: process.env.TWILIO_STATUS_CALLBACK_URL
+    statusCallback: env.TWILIO_STATUS_CALLBACK_URL,
   });
-
-  return {
-    provider: 'twilio',
-    providerMessageId: message.sid,
-    status: message.status || 'queued'
-  };
-};
+}
