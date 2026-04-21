@@ -10,7 +10,7 @@ function getClient() {
   return client;
 }
 
-export async function sendSms({ to, body }) {
+export async function sendViaTwilio({ to, body }) {
   return getClient().messages.create({
     body,
     from: env.TWILIO_PHONE_NUMBER,
